@@ -1,0 +1,106 @@
+{
+  "best_model": "HistGradientBoosting",
+  "train_rows": 17300,
+  "test_rows": 4326,
+  "cv_folds": 5,
+  "models": [
+    {
+      "model": "HistGradientBoosting",
+      "cv_rmse": 0.0599,
+      "cv_rmse_std": 0.0005,
+      "test_rmse": 0.0589,
+      "test_mae": 0.0464,
+      "test_r2": 0.9091
+    },
+    {
+      "model": "Random Forest",
+      "cv_rmse": 0.061,
+      "cv_rmse_std": 0.0006,
+      "test_rmse": 0.0596,
+      "test_mae": 0.0467,
+      "test_r2": 0.9067
+    },
+    {
+      "model": "Decision Tree",
+      "cv_rmse": 0.0628,
+      "cv_rmse_std": 0.0004,
+      "test_rmse": 0.062,
+      "test_mae": 0.0483,
+      "test_r2": 0.899
+    },
+    {
+      "model": "Linear Regression",
+      "cv_rmse": 0.0693,
+      "cv_rmse_std": 0.0014,
+      "test_rmse": 0.068,
+      "test_mae": 0.0523,
+      "test_r2": 0.8786
+    },
+    {
+      "model": "Ridge Regression",
+      "cv_rmse": 0.0693,
+      "cv_rmse_std": 0.0014,
+      "test_rmse": 0.068,
+      "test_mae": 0.0523,
+      "test_r2": 0.8786
+    }
+  ],
+  "feature_importances": [
+    {
+      "feature": "Mental Fatigue Score",
+      "importance": 0.8066
+    },
+    {
+      "feature": "Resource Allocation",
+      "importance": 0.1246
+    },
+    {
+      "feature": "Designation",
+      "importance": 0.0293
+    },
+    {
+      "feature": "Workload Index",
+      "importance": 0.0126
+    },
+    {
+      "feature": "Fatigue x Allocation",
+      "importance": 0.0116
+    },
+    {
+      "feature": "Fatigue per Hour",
+      "importance": 0.0106
+    },
+    {
+      "feature": "WFH Setup Available",
+      "importance": 0.0044
+    },
+    {
+      "feature": "Gender",
+      "importance": 0.0003
+    },
+    {
+      "feature": "Tenure Days",
+      "importance": 0.0
+    },
+    {
+      "feature": "Join Month",
+      "importance": 0.0
+    },
+    {
+      "feature": "Join Quarter",
+      "importance": 0.0
+    },
+    {
+      "feature": "Company Type",
+      "importance": 0.0
+    }
+  ],
+  "best_metrics": {
+    "model": "HistGradientBoosting",
+    "cv_rmse": 0.0599,
+    "cv_rmse_std": 0.0005,
+    "test_rmse": 0.0589,
+    "test_mae": 0.0464,
+    "test_r2": 0.9091
+  }
+}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>BurnoutGuard AI: Burnout Rate Prediction &amp; Analytics</h1>
+    <p>
+      End-to-end machine learning platform trained on <strong>{{ eda.raw_rows|floatformat:0 }} workforce records</strong>
+      to identify burnout risk early, quantify key fatigue &amp; workload drivers, and deliver actionable wellness guidance.
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a href="{% url 'predict' %}" class="btn btn-white">Try Live Predictor &rarr;</a>
+    <a href="{% url 'review' %}" class="btn btn-outline">Open 7-Slide Review</a>
+  </div>
+</section>
+
+<section class="grid-4">
+  <div class="card kpi">
+    <div class="kpi-label">Raw Dataset Rows</div>
+    <div class="kpi-value">{{ eda.raw_rows }}</div>
+    <div class="kpi-meta">{{ eda.clean_rows }} labeled rows used for training</div>
+  </div>
+  <div class="card kpi teal">
+    <div class="kpi-label">Best Model R² Score</div>
+    <div class="kpi-value">{{ metrics.best_metrics.test_r2|floatformat:4 }}</div>
+    <div class="kpi-meta">{{ metrics.best_model }} (5-fold CV)</div>
+  </div>
+  <div class="card kpi green">
+    <div class="kpi-label">Test RMSE / MAE</div>
+    <div class="kpi-value">{{ metrics.best_metrics.test_rmse|floatformat:4 }}</div>
+    <div class="kpi-meta">MAE: {{ metrics.best_metrics.test_mae|floatformat:4 }} on 0–1 scale</div>
+  </div>
+  <div class="card kpi amber">
+    <div class="kpi-label">High / Critical Risk</div>
+    <div class="kpi-value">{{ high_critical_pct }}%</div>
+    <div class="kpi-meta">Mean burn rate: {{ eda.target_stats.mean|floatformat:3 }}</div>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 class="card-title">Burn Rate Distribution &amp; Missing Data Audit</h2>
+    <p class="card-sub">Ground-truth distribution across {{ eda.clean_rows }} records alongside raw missingness counts.</p>
+    <img src="{% url 'serve_asset' 'plots' 'eda_distribution_missing.png' %}" alt="Burn Rate Distribution and Missing Values" class="plot-img">
+  </div>
+  <div class="card">
+    <h2 class="card-title">Model Benchmark Comparison</h2>
+    <p class="card-sub">Five regression models evaluated using 5-fold cross-validation and a 20% held-out test set.</p>
+    <img src="{% url 'serve_asset' 'plots' 'model_comparison.png' %}" alt="Model Comparison" class="plot-img">
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 class="card-title">Model Leaderboard ({{ metrics.train_rows }} train / {{ metrics.test_rows }} test)</h2>
+    <p class="card-sub">Sorted by lowest Test RMSE; best model is auto-loaded by the live prediction engine.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>CV RMSE</th>
+            <th>Test RMSE</th>
+            <th>Test MAE</th>
+            <th>Test R²</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in metrics.models %}
+          <tr class="{% if m.model == metrics.best_model %}best-row{% endif %}">
+            <td>
+              {{ m.model }}
+              {% if m.model == metrics.best_model %}<span class="badge badge-best">BEST</span>{% endif %}
+            </td>
+            <td>{{ m.cv_rmse|floatformat:4 }}</td>
+            <td>{{ m.test_rmse|floatformat:4 }}</td>
+            <td>{{ m.test_mae|floatformat:4 }}</td>
+            <td>{{ m.test_r2|floatformat:4 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Risk Tier Breakdown (Dataset)</h2>
+    <p class="card-sub">Categorized burn rate tiers across labeled records.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Burnout Risk Tier</th>
+            <th>Employee Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tier, count in eda.risk_tiers.items %}
+          <tr>
+            <td>
+              {% if "Low" in tier %}<span class="badge badge-low">{{ tier }}</span>
+              {% elif "Moderate" in tier %}<span class="badge badge-moderate">{{ tier }}</span>
+              {% elif "High" in tier %}<span class="badge badge-high">{{ tier }}</span>
+              {% else %}<span class="badge badge-critical">{{ tier }}</span>{% endif %}
+            </td>
+            <td><strong>{{ count }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px; padding:12px 14px; background:var(--sky-soft); border-radius:10px; font-size:13px; color:var(--navy-dark);">
+      <strong>Key Finding:</strong> Employees <strong>without WFH setup</strong> average
+      <strong>{{ eda.by_wfh.No|floatformat:3 }}</strong> burn rate vs <strong>{{ eda.by_wfh.Yes|floatformat:3 }}</strong> with WFH setup.
+    </div>
+  </div>
+</section>
+
+{% if recent_logs %}
+<section class="card">
+  <h2 class="card-title">Recent Live Predictions</h2>
+  <p class="card-sub">Persisted in SQLite via Django ORM from the Live Predictor.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Label</th>
+          <th>Designation</th>
+          <th>Hours/Day</th>
+          <th>Mental Fatigue</th>
+          <th>WFH</th>
+          <th>Predicted Burn Rate</th>
+          <th>Risk Tier</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td><strong>{{ log.employee_label }}</strong></td>
+          <td>Level {{ log.designation }}</td>
+          <td>{{ log.resource_allocation|floatformat:0 }}</td>
+          <td>{{ log.mental_fatigue_score|floatformat:1 }}/10</td>
+          <td>{{ log.wfh_setup_available }}</td>
+          <td><strong>{{ log.predicted_burn_rate|floatformat:3 }}</strong></td>
+          <td><span class="badge badge-{{ log.risk_tier|lower }}">{{ log.risk_tier }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

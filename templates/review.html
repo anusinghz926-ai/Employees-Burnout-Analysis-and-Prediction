@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Annual Review Presentation{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Annual Review Presentation (All 7 PDF Guidelines)</h1>
+    <p>Structured strictly according to the attached <strong>Annual Review PDF template</strong> (dated 1/1/2027).</p>
+  </div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    {% if pptx_exists %}
+      <a href="{% url 'serve_asset' 'docs' 'Annual_Review_Presentation.pptx' %}" class="btn btn-primary">&darr; Download PPTX</a>
+    {% endif %}
+    {% if pdf_exists %}
+      <a href="{% url 'serve_asset' 'docs' 'Annual_Review_Presentation.pdf' %}" class="btn btn-teal">&darr; Download PDF</a>
+    {% endif %}
+  </div>
+</div>
+
+<article class="slide-card navy">
+  <div class="slide-num">Slide 1 &bull; Project Title &amp; Metadata</div>
+  <h2 style="margin:6px 0 6px; font-size:24px; color:var(--navy-dark);">BurnoutGuard AI — Burnout Rate Prediction &amp; Analytics System</h2>
+  <p style="margin:0; color:var(--muted);">
+    <strong>Student Name:</strong> [Student Name] &nbsp;|&nbsp;
+    <strong>Review Date:</strong> 1/1/2027 (Annual Review) &nbsp;|&nbsp;
+    <strong>Dataset:</strong> 22,750 Workforce Burnout Records
+  </p>
+</article>
+
+<article class="slide-card">
+  <div class="slide-num">Slide 2 &bull; Problem Statement</div>
+  <h2 class="card-title">Why Burnout Prediction Matters</h2>
+  <ul class="rec-list">
+    <li>Burnout builds silently through sustained workload overload and mental fatigue, often discovered only after productivity drops or attrition occurs.</li>
+    <li>Organizations rely on delayed, manual surveys with incomplete responses (<strong>{{ eda.missing|length }} columns</strong> audit shows <strong>1,381</strong> missing Resource Allocation, <strong>2,117</strong> missing Mental Fatigue Score, and <strong>1,124</strong> missing Burn Rate values).</li>
+    <li><strong>Core Challenge:</strong> Build an automated, accurate, and interpretable machine learning system capable of predicting individual burnout rates (0.0–1.0) in real time and flagging high-risk cases early.</li>
+  </ul>
+</article>
+
+<article class="slide-card teal">
+  <div class="slide-num">Slide 3 &bull; Project Description</div>
+  <h2 class="card-title">End-to-End Solution Architecture</h2>
+  <ul class="rec-list">
+    <li><strong>Data Ingestion &amp; Audit:</strong> Extracted all <strong>{{ eda.raw_rows }}</strong> records from Excel into clean CSV, audited missingness, and dropped {{ eda.dropped_target_missing }} unlabeled target rows ({{ eda.clean_rows }} labeled records used).</li>
+    <li><strong>Leak-Free ML Pipeline:</strong> Median/mode imputation, StandardScaler + One-Hot encoding, and engineered features (<code>Tenure Days</code>, <code>Join Month/Quarter</code>, <code>Fatigue per Hour</code>, <code>Workload Index</code>, <code>Fatigue x Allocation</code>).</li>
+    <li><strong>Multi-Model Benchmark:</strong> Compared 5 regression models via 5-fold cross-validation; selected <strong>{{ metrics.best_model }}</strong> (R² = <strong>{{ metrics.best_metrics.test_r2|floatformat:4 }}</strong>, RMSE = <strong>{{ metrics.best_metrics.test_rmse|floatformat:4 }}</strong>).</li>
+    <li><strong>Web Deployment &amp; API:</strong> Delivered a full Django dashboard with live single-record prediction, batch CSV scoring &amp; export, SQLite history logging, REST API (<code>/api/predict/</code>), and actionable recommendations.</li>
+  </ul>
+</article>
+
+<article class="slide-card green">
+  <div class="slide-num">Slide 4 &bull; Who Are The End Users?</div>
+  <div class="grid-2" style="margin:10px 0 0;">
+    <ul class="rec-list">
+      <li><strong>HR &amp; People Operations Teams:</strong> Monitor cohort burnout distributions and prioritize support programs.</li>
+      <li><strong>Team Managers &amp; Leads:</strong> Spot over-allocated teams early and rebalance workloads before attrition.</li>
+      <li><strong>Individual Employees / Students:</strong> Run private self-checks to understand fatigue risk and preventive steps.</li>
+    </ul>
+    <ul class="rec-list">
+      <li><strong>Wellness &amp; Counseling Coordinators:</strong> Use batch CSV scoring to triage high/critical risk groups.</li>
+      <li><strong>Leadership &amp; Policy Makers:</strong> Quantify the measurable impact of WFH setup availability on burnout.</li>
+      <li><strong>Note on Academic Adaptation:</strong> The identical pipeline maps directly to student burnout monitoring (study hours, sleep/fatigue score, remote access, semester load).</li>
+    </ul>
+  </div>
+</article>
+
+<article class="slide-card navy">
+  <div class="slide-num">Slide 5 &bull; Technology Used</div>
+  <div class="grid-3" style="margin:10px 0 0;">
+    <div>
+      <strong style="color:var(--navy);">Data &amp; Machine Learning</strong>
+      <p style="font-size:13.5px; color:var(--muted); margin:6px 0 0;">Python 3.14, Pandas, NumPy, scikit-learn (ColumnTransformer, Pipeline, KFold CV, RandomForest, HistGradientBoosting), joblib</p>
+    </div>
+    <div>
+      <strong style="color:var(--navy);">Web Backend &amp; Frontend</strong>
+      <p style="font-size:13.5px; color:var(--muted); margin:6px 0 0;">Django 6.0, SQLite ORM, HTML5, CSS3, Responsive Grid UI, REST JSON API (<code>/api/predict/</code>)</p>
+    </div>
+    <div>
+      <strong style="color:var(--navy);">Visualization &amp; Reporting</strong>
+      <p style="font-size:13.5px; color:var(--muted); margin:6px 0 0;">Matplotlib, Pillow, Pygments (syntax-highlighted code captures), python-pptx, ReportLab (PDF)</p>
+    </div>
+  </div>
+</article>
+
+<article class="slide-card">
+  <div class="slide-num">Slide 6 &bull; Results, Demo Link &amp; Code Screenshots</div>
+  <p style="margin:6px 0 14px; font-size:14px;">
+    <strong>Live Demo Link:</strong> <a href="{% url 'dashboard' %}" style="color:var(--blue); font-weight:700;">http://127.0.0.1:8000/</a>
+    (Interactive Predictor: <a href="{% url 'predict' %}" style="color:var(--blue);">/predict/</a> &bull; Batch CSV: <a href="{% url 'batch' %}" style="color:var(--blue);">/batch/</a> &bull; REST API: <code>POST /api/predict/</code>)
+  </p>
+  <div class="grid-2" style="margin-bottom:14px;">
+    <img src="{% url 'serve_asset' 'plots' 'model_comparison.png' %}" alt="Model Comparison" class="plot-img">
+    <img src="{% url 'serve_asset' 'plots' 'actual_vs_predicted.png' %}" alt="Actual vs Predicted" class="plot-img">
+  </div>
+  <div class="grid-2" style="margin-bottom:0;">
+    <img src="{% url 'serve_asset' 'screenshots' 'code_ml_pipeline.png' %}" alt="Code ML Pipeline" class="plot-img">
+    <img src="{% url 'serve_asset' 'screenshots' 'code_django_predictor.png' %}" alt="Code Predictor Service" class="plot-img">
+  </div>
+</article>
+
+<article class="slide-card teal" style="text-align:center; padding:32px;">
+  <div class="slide-num">Slide 7 &bull; Closing</div>
+  <h2 style="margin:6px 0 8px; font-size:28px; color:var(--navy-dark);">Thank You!</h2>
+  <p style="margin:0; color:var(--muted); font-size:14.5px;">
+    Questions &amp; Discussion &bull; BurnoutGuard AI (Annual Review 2027)
+  </p>
+</article>
+{% endblock %}

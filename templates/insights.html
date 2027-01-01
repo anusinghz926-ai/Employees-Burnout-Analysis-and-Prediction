@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Model & Code Insights{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Model Diagnostics, EDA &amp; Source Code</h1>
+    <p>Complete statistical transparency for Annual Review evaluation — all plots generated from 22,750 real records.</p>
+  </div>
+  <a href="{% url 'review' %}" class="btn btn-primary">View 7-Slide Presentation &rarr;</a>
+</div>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 class="card-title">Actual vs Predicted &amp; Residual Distribution</h2>
+    <p class="card-sub">Best model ({{ metrics.best_model }}) evaluated on {{ metrics.test_rows }} unseen test records.</p>
+    <img src="{% url 'serve_asset' 'plots' 'actual_vs_predicted.png' %}" alt="Actual vs Predicted" class="plot-img">
+  </div>
+  <div class="card">
+    <h2 class="card-title">Feature Importance Ranking</h2>
+    <p class="card-sub">Normalized permutation importances measuring contribution to R² on held-out data.</p>
+    <img src="{% url 'serve_asset' 'plots' 'feature_importance.png' %}" alt="Feature Importance" class="plot-img">
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 class="card-title">Feature Correlation Matrix</h2>
+    <p class="card-sub">Mental Fatigue Score and Resource Allocation show the strongest positive correlation with Burn Rate.</p>
+    <img src="{% url 'serve_asset' 'plots' 'eda_correlation.png' %}" alt="Correlation Matrix" class="plot-img">
+  </div>
+  <div class="card">
+    <h2 class="card-title">Mental Fatigue vs Burn Rate (by Hours Allocated)</h2>
+    <p class="card-sub">Joint interaction clearly separates Low, Moderate, High, and Critical burnout bands.</p>
+    <img src="{% url 'serve_asset' 'plots' 'eda_fatigue_scatter.png' %}" alt="Fatigue Scatter" class="plot-img">
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:24px;">
+  <h2 class="card-title">Burn Rate Across Key Workforce Factors</h2>
+  <p class="card-sub">Comparison by WFH setup availability, gender, and role designation level (0 = entry, 5 = senior).</p>
+  <img src="{% url 'serve_asset' 'plots' 'eda_factors.png' %}" alt="Factors Analysis" class="plot-img">
+</section>
+
+<div class="page-head" style="margin-top:32px;">
+  <div>
+    <h1 style="font-size:22px;">Source Code Screenshots (Slide 6 Evidence)</h1>
+    <p>Syntax-highlighted captures rendered directly from the live Python codebase.</p>
+  </div>
+</div>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 class="card-title">1. Feature Engineering &amp; Preprocessing Pipeline</h2>
+    <img src="{% url 'serve_asset' 'screenshots' 'code_ml_pipeline.png' %}" alt="ML Pipeline Code" class="plot-img">
+  </div>
+  <div class="card">
+    <h2 class="card-title">2. 5-Model Training &amp; Cross-Validation Loop</h2>
+    <img src="{% url 'serve_asset' 'screenshots' 'code_model_training.png' %}" alt="Model Training Code" class="plot-img">
+  </div>
+</section>
+<section class="grid-2">
+  <div class="card">
+    <h2 class="card-title">3. Django ML Inference Service</h2>
+    <img src="{% url 'serve_asset' 'screenshots' 'code_django_predictor.png' %}" alt="Django Inference Code" class="plot-img">
+  </div>
+  <div class="card">
+    <h2 class="card-title">4. Django Views &amp; Analytics Controller</h2>
+    <img src="{% url 'serve_asset' 'screenshots' 'code_django_views.png' %}" alt="Django Views Code" class="plot-img">
+  </div>
+</section>
+{% endblock %}

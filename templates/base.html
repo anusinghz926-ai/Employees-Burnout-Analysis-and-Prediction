@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BurnoutGuard AI{% endblock %} — Burnout Prediction & Analytics</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{% url 'dashboard' %}" class="brand">
+        <span class="brand-hex">BG</span>
+        <span>
+          <span class="brand-title">BurnoutGuard AI</span>
+          <span class="brand-sub">Annual Review Project &bull; 2027</span>
+        </span>
+      </a>
+      <nav class="nav">
+        <a href="{% url 'dashboard' %}" class="{% if active_nav == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'predict' %}" class="{% if active_nav == 'predict' %}active{% endif %}">Live Predictor</a>
+        <a href="{% url 'batch' %}" class="{% if active_nav == 'batch' %}active{% endif %}">Batch CSV</a>
+        <a href="{% url 'insights' %}" class="{% if active_nav == 'insights' %}active{% endif %}">Model &amp; Code</a>
+        <a href="{% url 'review' %}" class="{% if active_nav == 'review' %}active{% endif %}">Annual Review Deck</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    BurnoutGuard AI &mdash; Built with Python, scikit-learn, Pandas, Matplotlib &amp; Django &bull; Dataset: 22,750 Employee Burnout Records &bull; Annual Review 1/1/2027
+  </footer>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

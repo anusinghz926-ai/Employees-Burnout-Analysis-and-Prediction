@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Live Predictor{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Live Burnout Rate Predictor</h1>
+    <p>Enter profile &amp; workload indicators to generate an instant prediction using <strong>{{ best_model_name }}</strong>.</p>
+  </div>
+  <a href="{% url 'batch' %}" class="btn btn-ghost">Need Bulk Scoring? Batch CSV &rarr;</a>
+</div>
+
+<div class="grid-form">
+  <form method="post" class="card">
+    {% csrf_token %}
+    <h2 class="card-title">Input Employee Indicators</h2>
+    <p class="card-sub">All predictions are logged to SQLite so you can track history on the Dashboard.</p>
+
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="employee_label">Record / Check Label</label>
+        <input type="text" id="employee_label" name="employee_label" value="{{ form_data.employee_label }}" placeholder="e.g., EMP-1042 or Weekly Check-in">
+      </div>
+
+      <div class="form-group">
+        <label for="date_of_joining">Date of Joining</label>
+        <input type="date" id="date_of_joining" name="date_of_joining" value="{{ form_data.date_of_joining }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="gender">Gender</label>
+        <select id="gender" name="gender">
+          <option value="Female" {% if form_data.gender == 'Female' %}selected{% endif %}>Female</option>
+          <option value="Male" {% if form_data.gender == 'Male' %}selected{% endif %}>Male</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="company_type">Company Type</label>
+        <select id="company_type" name="company_type">
+          <option value="Service" {% if form_data.company_type == 'Service' %}selected{% endif %}>Service</option>
+          <option value="Product" {% if form_data.company_type == 'Product' %}selected{% endif %}>Product</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="wfh_setup_available">WFH Setup Available</label>
+        <select id="wfh_setup_available" name="wfh_setup_available">
+          <option value="No" {% if form_data.wfh_setup_available == 'No' %}selected{% endif %}>No</option>
+          <option value="Yes" {% if form_data.wfh_setup_available == 'Yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label for="designation">
+          <span>Designation Level (0 = Entry &rarr; 5 = Senior)</span>
+          <span class="range-val" id="desigVal">{{ form_data.designation }}</span>
+        </label>
+        <input type="range" id="designation" name="designation" min="0" max="5" step="1" value="{{ form_data.designation }}" oninput="document.getElementById('desigVal').textContent=this.value">
+      </div>
+
+      <div class="form-group full">
+        <label for="resource_allocation">
+          <span>Resource Allocation (Hours / Day)</span>
+          <span class="range-val" id="hoursVal">{{ form_data.resource_allocation|floatformat:0 }}</span>
+        </label>
+        <input type="range" id="resource_allocation" name="resource_allocation" min="1" max="10" step="1" value="{{ form_data.resource_allocation|floatformat:0 }}" oninput="document.getElementById('hoursVal').textContent=this.value">
+      </div>
+
+      <div class="form-group full">
+        <label for="mental_fatigue_score">
+          <span>Mental Fatigue Score (0.0 &rarr; 10.0)</span>
+          <span class="range-val" id="fatigueVal">{{ form_data.mental_fatigue_score|floatformat:1 }}</span>
+        </label>
+        <input type="range" id="mental_fatigue_score" name="mental_fatigue_score" min="0" max="10" step="0.1" value="{{ form_data.mental_fatigue_score|floatformat:1 }}" oninput="document.getElementById('fatigueVal').textContent=parseFloat(this.value).toFixed(1)">
+      </div>
+
+      <div class="form-group full" style="margin-top:8px;">
+        <button type="submit" class="btn btn-primary" style="justify-content:center; padding:13px;">Predict Burnout Risk</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="card">
+    <h2 class="card-title">Prediction Output &amp; Recommendations</h2>
+    {% if result and result.error %}
+      <div class="alert alert-error">Error: {{ result.error }}</div>
+    {% elif result %}
+      <div class="result-score-box">
+        <div class="kpi-label">Predicted Burn Rate</div>
+        <div class="result-score-num">{{ result.burn_rate|floatformat:3 }}</div>
+        <div style="margin-top:10px;">
+          <span class="badge badge-{{ result.risk_color }}" style="font-size:14px; padding:6px 14px;">
+            {{ result.risk_tier }} Risk ({{ result.burn_rate_pct }}%)
+          </span>
+        </div>
+        <div class="meter">
+          <div class="meter-pin" style="left: {{ result.burn_rate_pct }}%;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted);">
+          <span>0.00 Low</span><span>0.30</span><span>0.55</span><span>0.75</span><span>1.00 Critical</span>
+        </div>
+        <p style="margin:12px 0 0; font-size:13.5px; color:var(--muted);">{{ result.risk_summary }}</p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div style="background:#F8FAFC; padding:10px 12px; border-radius:10px; text-align:center;">
+          <div style="font-size:11px; color:var(--muted); font-weight:700;">TENURE</div>
+          <div style="font-size:18px; font-weight:800; color:var(--navy);">{{ result.engineered.tenure_days }}d</div>
+        </div>
+        <div style="background:#F8FAFC; padding:10px 12px; border-radius:10px; text-align:center;">
+          <div style="font-size:11px; color:var(--muted); font-weight:700;">FATIGUE/HR</div>
+          <div style="font-size:18px; font-weight:800; color:var(--navy);">{{ result.engineered.fatigue_per_hour }}</div>
+        </div>
+        <div style="background:#F8FAFC; padding:10px 12px; border-radius:10px; text-align:center;">
+          <div style="font-size:11px; color:var(--muted); font-weight:700;">LOAD INDEX</div>
+          <div style="font-size:18px; font-weight:800; color:var(--navy);">{{ result.engineered.workload_index }}</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:14px; color:var(--navy-dark); margin:12px 0 8px;">Actionable Recommendations</h3>
+      <ul class="rec-list">
+        {% for tip in result.recommendations %}
+        <li>{{ tip }}</li>
+        {% endfor %}
+      </ul>
+      <div style="margin-top:14px; font-size:12px; color:var(--muted);">
+        Model: <strong>{{ result.model_used }}</strong> &bull; API endpoint available at <code>POST /api/predict/</code>
+      </div>
+    {% else %}
+      <div class="alert alert-info">
+        Adjust the sliders on the left and click <strong>Predict Burnout Risk</strong> to see a real-time ML score, risk tier, engineered features, and tailored wellness guidance.
+      </div>
+      <div style="font-size:13.5px; color:var(--muted); line-height:1.6;">
+        <strong>Quick API Example:</strong>
+        <pre style="background:#0F172A; color:#E2E8F0; padding:14px; border-radius:10px; overflow-x:auto; font-size:12.5px;">POST /api/predict/
+{
+  "Date of Joining": "2008-06-15",
+  "Gender": "Female",
+  "Company Type": "Service",
+  "WFH Setup Available": "No",
+  "Designation": 3,
+  "Resource Allocation": 7,
+  "Mental Fatigue Score": 7.5
+}</pre>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if recent_logs %}
+<section class="card" style="margin-top:24px;">
+  <h2 class="card-title">Prediction History (SQLite Log)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Label</th>
+          <th>Gender</th>
+          <th>Company</th>
+          <th>WFH</th>
+          <th>Role</th>
+          <th>Hrs</th>
+          <th>Fatigue</th>
+          <th>Predicted</th>
+          <th>Risk</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td>{{ log.created_at|date:"M d, H:i" }}</td>
+          <td><strong>{{ log.employee_label }}</strong></td>
+          <td>{{ log.gender }}</td>
+          <td>{{ log.company_type }}</td>
+          <td>{{ log.wfh_setup_available }}</td>
+          <td>{{ log.designation }}</td>
+          <td>{{ log.resource_allocation|floatformat:0 }}</td>
+          <td>{{ log.mental_fatigue_score|floatformat:1 }}</td>
+          <td><strong>{{ log.predicted_burn_rate|floatformat:3 }}</strong></td>
+          <td><span class="badge badge-{{ log.risk_tier|lower }}">{{ log.risk_tier }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Batch CSV Predictor{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Batch CSV Burnout Scoring</h1>
+    <p>Score an entire team or cohort at once, review risk distributions, and export the annotated CSV.</p>
+  </div>
+  {% if csv_ready %}
+  <a href="{% url 'batch_download' %}" class="btn btn-teal">&darr; Download Scored CSV</a>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+  <form method="post" enctype="multipart/form-data" class="card">
+    {% csrf_token %}
+    <h2 class="card-title">Upload Cohort CSV</h2>
+    <p class="card-sub">Required columns: <code>Date of Joining</code>, <code>Gender</code>, <code>Company Type</code>, <code>WFH Setup Available</code>, <code>Designation</code>, <code>Resource Allocation</code>, <code>Mental Fatigue Score</code>.</p>
+    <div class="form-group" style="margin-bottom:16px;">
+      <input type="file" name="csv_file" accept=".csv" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload &amp; Score CSV</button>
+  </form>
+
+  <form method="post" class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+    {% csrf_token %}
+    <div>
+      <h2 class="card-title">Quick Demo Sample</h2>
+      <p class="card-sub">Run the trained ML pipeline immediately on <code>data/sample_batch_input.csv</code> (15 real employee records without target labels).</p>
+    </div>
+    <input type="hidden" name="use_sample" value="1">
+    <div>
+      <button type="submit" class="btn btn-teal">Score Sample Dataset (15 Rows)</button>
+    </div>
+  </form>
+</div>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+{% if summary %}
+<section class="grid-4">
+  <div class="card kpi">
+    <div class="kpi-label">Rows Scored</div>
+    <div class="kpi-value">{{ summary.total }}</div>
+    <div class="kpi-meta">Processed through full ML pipeline</div>
+  </div>
+  <div class="card kpi teal">
+    <div class="kpi-label">Mean Burn Rate</div>
+    <div class="kpi-value">{{ summary.avg_burn_rate|floatformat:3 }}</div>
+    <div class="kpi-meta">Across uploaded cohort</div>
+  </div>
+  <div class="card kpi amber">
+    <div class="kpi-label">Peak Burn Rate</div>
+    <div class="kpi-value">{{ summary.max_burn_rate|floatformat:3 }}</div>
+    <div class="kpi-meta">Highest individual risk</div>
+  </div>
+  <div class="card kpi coral">
+    <div class="kpi-label">High / Critical</div>
+    <div class="kpi-value">{{ summary.high_critical }}</div>
+    <div class="kpi-meta">Low: {{ summary.tier_counts.Low }} &bull; Mod: {{ summary.tier_counts.Moderate }} &bull; High: {{ summary.tier_counts.High }} &bull; Crit: {{ summary.tier_counts.Critical }}</div>
+  </div>
+</section>
+
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+    <div>
+      <h2 class="card-title">Scored Results Preview (first 50 rows)</h2>
+      <p class="card-sub" style="margin:0;">Click <strong>Download Scored CSV</strong> above to export every scored row.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% for col in columns %}<th>{{ col }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          {% for col in columns %}
+            <td>
+              {% for k, v in row.items %}
+                {% if k == col %}
+                  {% if col == "Risk Tier" %}
+                    <span class="badge badge-{{ v|lower }}">{{ v }}</span>
+                  {% elif col == "Predicted Burn Rate" %}
+                    <strong>{{ v|floatformat:3 }}</strong>
+                  {% else %}
+                    {{ v }}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

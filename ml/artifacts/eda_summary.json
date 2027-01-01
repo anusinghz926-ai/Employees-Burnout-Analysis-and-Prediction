@@ -1,0 +1,170 @@
+{
+  "raw_rows": 22750,
+  "raw_cols": 9,
+  "clean_rows": 21626,
+  "dropped_target_missing": 1124,
+  "duplicates": 0,
+  "missing": {
+    "Employee ID": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "Date of Joining": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "Gender": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "Company Type": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "WFH Setup Available": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "Designation": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "Resource Allocation": {
+      "count": 1381,
+      "pct": 6.07
+    },
+    "Mental Fatigue Score": {
+      "count": 2117,
+      "pct": 9.31
+    },
+    "Burn Rate": {
+      "count": 1124,
+      "pct": 4.94
+    }
+  },
+  "target_stats": {
+    "mean": 0.452,
+    "median": 0.45,
+    "std": 0.1982,
+    "min": 0.0,
+    "max": 1.0,
+    "q25": 0.31,
+    "q75": 0.59
+  },
+  "risk_tiers": {
+    "Low (0.00\u20130.30)": 5089,
+    "Moderate (0.31\u20130.55)": 9941,
+    "High (0.56\u20130.75)": 5219,
+    "Critical (0.76\u20131.00)": 1377
+  },
+  "by_wfh": {
+    "No": 0.5178,
+    "Yes": 0.396
+  },
+  "by_gender": {
+    "Female": 0.4228,
+    "Male": 0.4843
+  },
+  "by_company_type": {
+    "Product": 0.4508,
+    "Service": 0.4526
+  },
+  "by_designation": [
+    {
+      "level": 0,
+      "count": 1439,
+      "mean": 0.151
+    },
+    {
+      "level": 1,
+      "count": 4632,
+      "mean": 0.3081
+    },
+    {
+      "level": 2,
+      "count": 7206,
+      "mean": 0.4355
+    },
+    {
+      "level": 3,
+      "count": 5698,
+      "mean": 0.5455
+    },
+    {
+      "level": 4,
+      "count": 2275,
+      "mean": 0.6867
+    },
+    {
+      "level": 5,
+      "count": 376,
+      "mean": 0.857
+    }
+  ],
+  "by_month": {
+    "1": 0.4514,
+    "2": 0.4551,
+    "3": 0.4466,
+    "4": 0.452,
+    "5": 0.4525,
+    "6": 0.4613,
+    "7": 0.4491,
+    "8": 0.4492,
+    "9": 0.4549,
+    "10": 0.4495,
+    "11": 0.454,
+    "12": 0.4493
+  },
+  "correlations": {
+    "Designation": 0.7376,
+    "Resource Allocation": 0.8563,
+    "Mental Fatigue Score": 0.9445,
+    "Tenure Days": 0.0014
+  },
+  "histogram": {
+    "counts": [
+      463,
+      368,
+      711,
+      678,
+      1105,
+      1764,
+      1711,
+      1602,
+      2120,
+      2076,
+      2052,
+      2167,
+      1184,
+      1427,
+      675,
+      585,
+      462,
+      176,
+      159,
+      141
+    ],
+    "labels": [
+      "0.00",
+      "0.05",
+      "0.10",
+      "0.15",
+      "0.20",
+      "0.25",
+      "0.30",
+      "0.35",
+      "0.40",
+      "0.45",
+      "0.50",
+      "0.55",
+      "0.60",
+      "0.65",
+      "0.70",
+      "0.75",
+      "0.80",
+      "0.85",
+      "0.90",
+      "0.95"
+    ]
+  }
+}

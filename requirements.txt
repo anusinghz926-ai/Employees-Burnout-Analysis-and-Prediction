@@ -1,0 +1,10 @@
+Django>=5.2
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+matplotlib>=3.9
+joblib>=1.4
+Pillow>=11.0
+python-pptx>=1.0
+reportlab>=4.2
+Pygments>=2.18
